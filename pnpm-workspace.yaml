@@ -2,3 +2,6 @@ packages:
   - frontend
   - backend
   - contracts
+
+onlyBuiltDependencies:
+  - '@swc/core'
