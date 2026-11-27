@@ -13,8 +13,8 @@ const never = () => new Promise(() => undefined);
 describe('ReadinessService', () => {
   it('is ready when every dependency responds', async () => {
     const result = await service(
-      async () => 1,
-      async () => 'PONG',
+      () => Promise.resolve(1),
+      () => Promise.resolve('PONG'),
     ).check();
 
     expect(result.status).toBe('ready');
@@ -24,10 +24,8 @@ describe('ReadinessService', () => {
 
   it('is not ready when a dependency fails, and reports the error', async () => {
     const result = await service(
-      async () => 1,
-      async () => {
-        throw new Error('ECONNREFUSED');
-      },
+      () => Promise.resolve(1),
+      () => Promise.reject(new Error('ECONNREFUSED')),
     ).check();
 
     expect(result.status).toBe('not_ready');
@@ -35,7 +33,7 @@ describe('ReadinessService', () => {
   });
 
   it('treats a hanging dependency as down after the timeout', async () => {
-    const result = await service(never, async () => 'PONG').check(20);
+    const result = await service(never, () => Promise.resolve('PONG')).check(20);
 
     expect(result.status).toBe('not_ready');
     expect(result.checks.postgres).toEqual({ status: 'down', error: 'timed out after 20ms' });
