@@ -1,0 +1,34 @@
+{
+  "name": "@seatrush/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SeatRush OpenAPI contract and generated TypeScript client",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./openapi.yaml": "./openapi.yaml"
+  },
+  "files": [
+    "dist",
+    "openapi.yaml"
+  ],
+  "scripts": {
+    "generate": "openapi-typescript openapi.yaml -o src/generated/schema.ts",
+    "build": "pnpm generate && tsc -p tsconfig.json",
+    "lint": "redocly lint openapi.yaml",
+    "typecheck": "pnpm generate && tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "openapi-fetch": "^0.17.0"
+  },
+  "devDependencies": {
+    "@redocly/cli": "^2.84.0",
+    "openapi-typescript": "^7.13.0",
+    "typescript": "~5.9.3"
+  }
+}
