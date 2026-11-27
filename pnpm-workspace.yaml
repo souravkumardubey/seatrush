@@ -4,4 +4,6 @@ packages:
   - contracts
 
 onlyBuiltDependencies:
+  - '@prisma/engines'
   - '@swc/core'
+  - prisma

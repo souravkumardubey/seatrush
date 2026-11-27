@@ -34,3 +34,4 @@ pnpm-debug.log*
 
 # Generated
 contracts/src/generated/
+backend/src/generated/

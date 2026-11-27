@@ -1,0 +1,11 @@
+// Domain models are added per module (catalog, inventory, orders, ...) as they are built.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
