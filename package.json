@@ -1,0 +1,23 @@
+{
+  "name": "seatrush",
+  "private": true,
+  "description": "Ticketing and flash-sale platform built for high-concurrency seat booking",
+  "packageManager": "pnpm@10.34.9",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel --filter ./frontend --filter ./backend dev",
+    "build": "pnpm -r build",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "infra:up": "docker compose -f infra/docker/docker-compose.yml --env-file .env up -d",
+    "infra:down": "docker compose -f infra/docker/docker-compose.yml --env-file .env down"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.1"
+  }
+}
