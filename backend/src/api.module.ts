@@ -1,9 +1,12 @@
 import { Module } from '@nestjs/common';
+import { APP_FILTER } from '@nestjs/core';
 import { ConfigModule } from './core/config/config.module.js';
+import { ProblemDetailsFilter } from './core/errors/problem-details.filter.js';
 import { HealthModule } from './core/health/health.module.js';
 import { LoggingModule } from './core/logging/logging.module.js';
 
 @Module({
   imports: [ConfigModule, LoggingModule, HealthModule],
+  providers: [{ provide: APP_FILTER, useClass: ProblemDetailsFilter }],
 })
 export class ApiModule {}
