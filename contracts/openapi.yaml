@@ -1,0 +1,114 @@
+openapi: 3.1.0
+info:
+  title: SeatRush API
+  version: 0.1.0
+  description: Ticketing and flash-sale platform API.
+  license:
+    name: MIT
+    identifier: MIT
+servers:
+  - url: http://localhost:4000
+    description: Local development
+tags:
+  - name: Ops
+    description: Health, readiness and metrics probes
+security: []
+paths:
+  /healthz:
+    get:
+      tags: [Ops]
+      operationId: getHealth
+      summary: Liveness probe
+      description: Returns 200 while the process is running. Does not check dependencies.
+      responses:
+        '200':
+          description: Process is alive
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthStatus'
+        default:
+          $ref: '#/components/responses/Problem'
+  /readyz:
+    get:
+      tags: [Ops]
+      operationId: getReadiness
+      summary: Readiness probe
+      description: Checks connectivity to Postgres and Redis.
+      responses:
+        '200':
+          description: All dependencies are reachable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadinessStatus'
+        '503':
+          description: One or more dependencies are unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadinessStatus'
+        default:
+          $ref: '#/components/responses/Problem'
+components:
+  responses:
+    Problem:
+      description: Error response (RFC 9457 problem details)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  schemas:
+    HealthStatus:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [ok]
+    DependencyStatus:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [up, down]
+        latencyMs:
+          type: number
+        error:
+          type: string
+    ReadinessStatus:
+      type: object
+      required: [status, checks]
+      properties:
+        status:
+          type: string
+          enum: [ready, not_ready]
+        checks:
+          type: object
+          required: [postgres, redis]
+          properties:
+            postgres:
+              $ref: '#/components/schemas/DependencyStatus'
+            redis:
+              $ref: '#/components/schemas/DependencyStatus'
+    Problem:
+      type: object
+      description: RFC 9457 problem details
+      required: [type, title, status]
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        code:
+          type: string
+        requestId:
+          type: string
