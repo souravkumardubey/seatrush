@@ -1,0 +1,9 @@
+**/node_modules
+**/dist
+**/.next
+**/coverage
+**/src/generated
+**/.env
+**/*.log
+.git
+docs
