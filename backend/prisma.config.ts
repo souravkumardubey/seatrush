@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import { defineConfig, env } from 'prisma/config';
+import { defineConfig } from 'prisma/config';
 
 // Prisma CLI does not load .env files on its own; the repo-level .env holds DATABASE_URL.
 for (const file of ['.env', '../.env']) {
@@ -15,6 +15,7 @@ export default defineConfig({
     path: 'prisma/migrations',
   },
   datasource: {
-    url: env('DATABASE_URL'),
+    // Optional so `prisma generate` works in CI/Docker builds; migrate commands still require it.
+    url: process.env.DATABASE_URL ?? '',
   },
 });
