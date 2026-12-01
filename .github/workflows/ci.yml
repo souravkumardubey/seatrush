@@ -30,8 +30,8 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build API contracts
-        run: pnpm --filter @seatrush/contracts build
+      - name: Generate code (Prisma client, API types)
+        run: pnpm generate
 
       - name: Check formatting
         run: pnpm format:check
