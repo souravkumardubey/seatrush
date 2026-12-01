@@ -51,36 +51,69 @@ Most CRUD apps fall over in this situation. SeatRush is designed for it.
 
 Possible extension: rewrite `inventory` in Go and compare the k6 results against the NestJS version.
 
-## Planned repository layout
+## Repository layout
 
 ```
 seatrush/
-├── frontend/               # Next.js customer + organizer UI
-├── backend/                # NestJS modular monolith (one codebase, three processes)
+├── frontend/                # Next.js 16 app (customer + organizer UI), Auth.js + Keycloak
+├── backend/                 # NestJS modular monolith: one codebase, three processes
 │   ├── src/
-│   │   ├── modules/        # catalog, inventory, waiting-room, orders, payments, tickets, ...
-│   │   ├── common/         # auth, idempotency, rate limit, errors, telemetry
-│   │   ├── main.api.ts     # HTTP API entrypoint
-│   │   ├── main.realtime.ts # Socket.IO entrypoint (seat map + queue position)
-│   │   └── main.worker.ts  # hold expiry, outbox relay, notifications, reconciliation
-│   ├── prisma/             # schema + migrations
-│   └── redis-scripts/      # Lua scripts for holds and the waiting room
-├── contracts/              # OpenAPI spec + generated TS SDK (used by frontend)
-├── load-tests/             # k6 scenarios
-├── infra/
-│   ├── docker/             # docker-compose for local dev
-│   ├── k8s/                # Helm charts
-│   └── grafana/            # dashboards
-└── docs/
+│   │   ├── core/            # config, logging, errors, database, redis, health, metrics
+│   │   ├── modules/         # (planned) catalog, inventory, waiting-room, orders, payments, ...
+│   │   ├── realtime/        # Socket.IO gateway + Redis adapter
+│   │   ├── worker/          # background jobs (hold expiry, outbox relay, ...)
+│   │   ├── main.api.ts      # HTTP API entrypoint            :4000
+│   │   ├── main.realtime.ts # WebSocket entrypoint            :4001
+│   │   └── main.worker.ts   # worker entrypoint (probes only)  :4002
+│   ├── prisma/              # schema + migrations
+│   └── test/                # e2e tests
+├── contracts/               # OpenAPI 3.1 spec + generated typed client
+├── infra/docker/            # docker compose stack + Keycloak realm
+└── .github/workflows/       # CI
 ```
 
-## Documentation
+## Getting started
 
-- [Architecture](docs/ARCHITECTURE.md): services, request flows, design decisions
-- [API design](docs/API.md): endpoints, conventions, idempotency, errors
-- [Data model](docs/DATA_MODEL.md): Postgres schema and Redis key design
-- [Scalability and correctness](docs/SCALABILITY.md): concurrency, waiting room, failure handling
-- [Roadmap](docs/ROADMAP.md): build phases and milestones
+**Prerequisites:** Node.js 24 (see `.nvmrc`), pnpm 10 (`corepack enable`), Docker.
+
+```bash
+cp .env.example .env          # then set AUTH_SECRET: openssl rand -base64 32
+pnpm install
+pnpm infra:up                 # Postgres, Redis, Redpanda, Keycloak, Mailpit
+pnpm dev                      # generates code, then runs the API (:4000) and web app (:3000)
+```
+
+Run the other backend processes in separate terminals:
+
+```bash
+pnpm --filter @seatrush/backend dev:realtime
+pnpm --filter @seatrush/backend dev:worker
+```
+
+### Local services
+
+| Service | URL | Credentials |
+|---|---|---|
+| Web app | http://localhost:3000 | Keycloak users below |
+| API probes | http://localhost:4000/healthz, `/readyz`, `/metrics` | none |
+| Keycloak admin | http://localhost:58080 | `admin` / `admin` |
+| Redpanda console | http://localhost:58081 | none |
+| Mailpit | http://localhost:58025 | none |
+| Postgres | `localhost:55432` | `seatrush` / `seatrush` |
+| Redis | `localhost:56379` | none |
+
+Dev users in the `seatrush` realm (password `password`): `customer`, `organizer`, `admin`.
+Host ports are configurable in `.env`.
+
+### Common commands
+
+| Command | What it does |
+|---|---|
+| `pnpm generate` | Generate the Prisma client and API types from the OpenAPI spec |
+| `pnpm lint` / `pnpm typecheck` / `pnpm test` | Checks across all packages |
+| `pnpm build` | Production builds |
+| `pnpm format` | Format with Prettier |
+| `docker build -f backend/Dockerfile -t seatrush-backend .` | Backend image (runs api by default; override `CMD` for realtime/worker) |
 
 ## Target numbers (to be confirmed with k6)
 
@@ -94,4 +127,8 @@ seatrush/
 
 ## Status
 
-Planning stage. See the [roadmap](docs/ROADMAP.md).
+**Phase 0 (foundations) complete:** workspace and tooling, local infrastructure, OpenAPI contract with
+generated client, backend api/realtime/worker processes with health, readiness, metrics, structured
+logging and problem-details errors, Next.js app with Keycloak sign-in, Docker image and CI.
+
+**Next:** Phase 1, the catalog (venues, seat maps, events, shows).
