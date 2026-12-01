@@ -5,7 +5,7 @@
   "description": "SeatRush backend: NestJS modular monolith with api, realtime and worker processes",
   "type": "module",
   "scripts": {
-    "build": "prisma generate && nest build",
+    "build": "pnpm generate && nest build",
     "dev": "nest start --watch --entryFile main.api",
     "dev:realtime": "nest start --watch --entryFile main.realtime",
     "dev:worker": "nest start --watch --entryFile main.worker",
@@ -13,10 +13,10 @@
     "start:realtime": "node dist/main.realtime.js",
     "start:worker": "node dist/main.worker.js",
     "lint": "eslint .",
-    "typecheck": "prisma generate && tsc --noEmit",
+    "typecheck": "pnpm generate && tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "prisma:generate": "prisma generate",
+    "generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev"
   },
   "dependencies": {
